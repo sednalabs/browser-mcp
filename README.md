@@ -44,6 +44,19 @@ and [Codex HTTP configuration](examples/codex-http.toml). HTTP always requires
 issuer-validated, audience-bound, scoped JWTs. A TLS proxy is not a substitute
 for authorization inside the server.
 
+## Browser state and caller identity
+
+Stdio and [hosted HTTP](src/http/mod.rs) share a browser worker model.
+Keep browser state and lease ownership bound to the authorized caller.
+An HTTP session ID is insufficient evidence that a caller owns a browser
+or can use a previously granted file.
+
+Use two fixture callers and a local test page. Confirm that one can use
+its own browser and that the other cannot reuse its state. After a timeout
+on a click or submission, inspect the page before retrying. If isolation
+is uncertain, stop the affected worker and restore the previous host
+configuration with fresh browser state.
+
 ## Tools
 
 | Tool | Purpose |
